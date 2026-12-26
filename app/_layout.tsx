@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { View, Text, StyleSheet, Animated, Modal, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, StyleSheet, Animated, Modal, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, AppState } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useAuthStore } from "@/lib/useAuthStore";
-import { api } from "@/lib/api";
+import { api, API_URL } from "@/lib/api";
+import { flushUploadReports } from "@/lib/upload-report";
 import { colors, radius } from "@/lib/theme";
 
 function AppLoadingScreen() {
@@ -142,6 +143,15 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ready) return;
     if (!isAuthenticated) router.replace("/login");
+  }, [ready, isAuthenticated]);
+
+  // ส่งรายงานการส่งทริปไม่สำเร็จที่ค้างในเครื่องขึ้น server ตอนเปิดแอป / กลับเข้าแอป
+  useEffect(() => {
+    if (!ready || !isAuthenticated) return;
+    const flush = () => flushUploadReports(API_URL, useAuthStore.getState().token);
+    flush();
+    const sub = AppState.addEventListener("change", (state) => { if (state === "active") flush(); });
+    return () => sub.remove();
   }, [ready, isAuthenticated]);
 
   return (

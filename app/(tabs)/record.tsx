@@ -232,7 +232,8 @@ export default function RecordScreen() {
       if (orderAmount.trim()) fd.append("orderAmount", orderAmount.trim());
       if (confirmNewShop) fd.append("confirmNewShop", "true");
       if (quotationImage) fd.append("images", { uri: quotationImage.uri, name: `quotation-${quotationImage.name}`, type: quotationImage.type } as unknown as Blob);
-      await api.createVisit(fd);
+      const imageCount = IMAGE_SLOTS.filter((slot) => slotImages[slot.key]).length + (quotationImage ? 1 : 0);
+      await api.createVisit(fd, { imageCount });
 
       // Local bookkeeping (shop suggestion history) — never let a failure here
       // mask the fact that the visit itself was already saved successfully.
