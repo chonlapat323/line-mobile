@@ -90,10 +90,10 @@ describe('createVisit — ส่งซ้ำและรายงาน', () => 
     expect(reports[0].device).toMatchObject({ appVersion: expect.any(String) });
   });
 
-  it('หมดเวลา → ส่งซ้ำ', async () => {
+  it('หมดเวลา → ไม่ส่งซ้ำ แจ้ง error ทันที', async () => {
     const { p } = await run(['timeout', 'ok']);
-    await expect(p).resolves.toBeTruthy();
-    expect(sent).toHaveLength(2);
+    await expect(p).rejects.toThrow('การเชื่อมต่อหมดเวลา');
+    expect(sent).toHaveLength(1);
   });
 
   it('server ตอบ error (500) → ไม่ส่งซ้ำ แสดงข้อความจาก server', async () => {

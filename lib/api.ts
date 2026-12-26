@@ -144,7 +144,7 @@ const VISIT_RETRY_DELAYS_MS = [2000, 5000]; // ส่งซ้ำอัตโน
 
 /**
  * บันทึกทริป: ใช้ clientRequestId เดียวกันทุกครั้งที่ส่งซ้ำ เพื่อให้ server ไม่บันทึกทริปซ้ำ
- * ส่งซ้ำอัตโนมัติเฉพาะเมื่อเน็ตหลุด/หมดเวลา และเก็บรายงานทุกครั้งที่ล้มไว้ส่งขึ้น server
+ * ส่งซ้ำอัตโนมัติเฉพาะเมื่อเน็ตหลุด (หมดเวลาไม่ส่งซ้ำ) และเก็บรายงานทุกครั้งที่ล้มไว้ส่งขึ้น server
  */
 async function createVisitWithRetry(formData: FormData, meta: { imageCount: number }) {
   const clientRequestId = genClientRequestId();
@@ -176,7 +176,7 @@ async function createVisitWithRetry(formData: FormData, meta: { imageCount: numb
         imageCount: meta.imageCount,
         network,
       });
-      const retryable = isUploadErr && (err.kind === "network" || err.kind === "timeout");
+      const retryable = isUploadErr && err.kind === "network"; // หมดเวลา (180 วิ) ไม่ส่งซ้ำ
       if (!retryable || attempt >= maxAttempts) {
         flushUploadReports(API_URL, getToken());
         if (isUploadErr && retryable && attempt > 1) {
